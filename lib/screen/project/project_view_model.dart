@@ -4,8 +4,10 @@ import 'package:one_ai/app/app.router.dart';
 import 'package:one_ai/model/add_project_model.dart';
 import 'package:one_ai/model/chat_item_model.dart';
 import 'package:one_ai/model/chat_message_model.dart';
+import 'package:one_ai/model/enums/snackbar_type.dart';
 import 'package:one_ai/model/project_model.dart';
 import 'package:one_ai/model/quick_action_model.dart';
+import 'package:one_ai/utility/components/component.dart';
 import 'package:stacked/stacked.dart';
 import 'package:stacked_services/stacked_services.dart';
 import 'package:one_ai/model/enums/enum.dart';
@@ -14,7 +16,7 @@ class ProjectViewModel extends BaseViewModel {
   final NavigationService navigationService = locator<NavigationService>();
   final DialogService dialogService = locator<DialogService>();
   final BottomSheetService bottomSheetService = locator<BottomSheetService>();
-
+  final AppSnackbar _snackbarService = locator<AppSnackbar>();
   final TextEditingController searchController = TextEditingController();
 
   ProjectViewModel() {
@@ -248,6 +250,10 @@ class ProjectViewModel extends BaseViewModel {
             _projects[index] = project.copyWith(isPinned: !project.isPinned);
             notifyListeners();
           }
+          _snackbarService.show(
+            message: project.isPinned ? "Project unpinned" : "Project pinned.",
+            type: SnackbarType.normal,
+          );
         },
       ),
       QuickActionModel(
@@ -268,6 +274,7 @@ class ProjectViewModel extends BaseViewModel {
             notifyListeners();
           }
         },
+        
       ),
       QuickActionModel(
         icon: Icons.edit_outlined,
@@ -289,6 +296,10 @@ class ProjectViewModel extends BaseViewModel {
               }
             }
           }
+          _snackbarService.show(
+            message: 'Project renamed.',
+            type: SnackbarType.success,
+          );
         },
       ),
       QuickActionModel(
@@ -307,6 +318,10 @@ class ProjectViewModel extends BaseViewModel {
             _projects.removeWhere((p) => p.id == project.id);
             notifyListeners();
           }
+          _snackbarService.show(
+            message: 'Project deleted.',
+            type: SnackbarType.success,
+          );
         },
       ),
     ];
@@ -315,11 +330,12 @@ class ProjectViewModel extends BaseViewModel {
   List<ProjectModel> get projects {
     final query = searchController.text.trim().toLowerCase();
 
-    final filtered = _projects.where((project) {
-      final matchesSearch =
-          query.isEmpty || project.title.toLowerCase().contains(query);
-      return matchesSearch;
-    }).toList();
+    final filtered =
+        _projects.where((project) {
+          final matchesSearch =
+              query.isEmpty || project.title.toLowerCase().contains(query);
+          return matchesSearch;
+        }).toList();
 
     filtered.sort((a, b) {
       if (a.isPinned == b.isPinned) return 0;

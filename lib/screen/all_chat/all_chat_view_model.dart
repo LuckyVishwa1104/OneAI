@@ -3,8 +3,10 @@ import 'package:one_ai/app/app.locator.dart';
 import 'package:one_ai/app/app.router.dart';
 import 'package:one_ai/model/chat_item_model.dart';
 import 'package:one_ai/model/chat_message_model.dart';
+import 'package:one_ai/model/enums/snackbar_type.dart';
 import 'package:one_ai/model/project_model.dart';
 import 'package:one_ai/model/quick_action_model.dart';
+import 'package:one_ai/utility/components/component.dart';
 import 'package:stacked/stacked.dart';
 import 'package:stacked_services/stacked_services.dart';
 import 'package:one_ai/model/enums/enum.dart';
@@ -12,7 +14,7 @@ import 'package:one_ai/model/enums/enum.dart';
 class AllChatViewmodel extends BaseViewModel {
   final NavigationService navigationService = locator<NavigationService>();
   final DialogService dialogService = locator<DialogService>();
-
+  final AppSnackbar _snackbarService = locator<AppSnackbar>();
   final TextEditingController searchController = TextEditingController();
 
   final ProjectModel? project;
@@ -139,6 +141,10 @@ class AllChatViewmodel extends BaseViewModel {
             _chats[index] = chat.copyWith(isPinned: !chat.isPinned);
             // re-filter/re-sort so pinned chats reflect immediately
           }
+          _snackbarService.show(
+            message: chat.isPinned ? "Chat unpinned" : "Chat pinned.",
+            type: SnackbarType.normal,
+          );
           notifyListeners();
         },
       ),
@@ -163,6 +169,10 @@ class AllChatViewmodel extends BaseViewModel {
               }
             }
           }
+          _snackbarService.show(
+            message: 'Project renamed.',
+            type: SnackbarType.success,
+          );
         },
       ),
 
@@ -183,6 +193,10 @@ class AllChatViewmodel extends BaseViewModel {
             // _applyFilters();
             notifyListeners();
           }
+          _snackbarService.show(
+            message: 'Project deleted.',
+            type: SnackbarType.success,
+          );
         },
       ),
     ];
