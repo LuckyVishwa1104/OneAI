@@ -49,7 +49,7 @@ class UserProfileView extends StatelessWidget {
 
                   AppSpacing.h16,
                   AppButton(
-                    onTap: model.isBusy ? null : model.logout,
+                    onTap: model.isBusy ? null : model.onLogoutTap,
                     backgroundColor: Theme.of(context).colorScheme.error,
                     title: 'Logout',
                     expanded: true,

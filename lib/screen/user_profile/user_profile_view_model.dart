@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:one_ai/app/app.locator.dart';
 import 'package:one_ai/app/app.router.dart';
+import 'package:one_ai/model/enums/dialog_type.dart';
 import 'package:one_ai/model/profile_option_model.dart';
 import 'package:one_ai/services/auth/auth_service.dart';
-import 'package:one_ai/utility/components/common/app_snackbar.dart';
-import 'package:one_ai/utility/components/common/app_toggle.dart';
-import 'package:one_ai/utility/components/common/logo_tile.dart';
 import 'package:stacked/stacked.dart';
 import 'package:stacked_services/stacked_services.dart';
+
+import '../../utility/components/component.dart';
 
 class UserProfileViewModel extends BaseViewModel {
   final navigationService = locator<NavigationService>();
   final _authService = locator<AuthService>();
   final AppSnackbar _snackbarService = locator<AppSnackbar>();
+  final DialogService dialogService = locator<DialogService>();
 
   void userProfile() {
     navigationService.navigateToSubscriptionView();
@@ -35,18 +36,33 @@ class UserProfileViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  Future<void> logout() async {
+  Future<void> onLogoutTap() async {
     if (isBusy) return;
 
+    final response = await dialogService.showCustomDialog(
+      variant: DialogType.confirm,
+      title: 'Logout',
+      description: 'Are you sure you want to logout?',
+      mainButtonTitle: 'Logout',
+      secondaryButtonTitle: 'Cancel',
+    );
+
+    // User cancelled or dismissed the dialog
+    if (response?.confirmed != true) return;
+
+    await _logout();
+  }
+
+  Future<void> _logout() async {
     setBusy(true);
 
     try {
       await _authService.signOut();
 
-      await navigationService.clearStackAndShow(Routes.signupView);
-
+      // Show the snackbar first, or don't await the navigation
       _snackbarService.show(message: 'Logged out successfully.');
-      // show(message: 'Logged out successfully.');
+
+      navigationService.clearStackAndShow(Routes.signupView); // no await
     } catch (e) {
       _snackbarService.show(message: 'Unable to logout. Please try again.');
     } finally {
