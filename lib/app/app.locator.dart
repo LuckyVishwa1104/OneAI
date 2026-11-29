@@ -19,7 +19,7 @@ import '../services/auth/auth_service.dart';
 import '../services/model_selection_service.dart';
 import '../services/theme_service.dart';
 import '../services/token_storage_service.dart';
-import '../utility/components/common/app_snackbar.dart';
+import '../utility/components/snack_bar/app_snackbar.dart';
 
 final locator = StackedLocator.instance;
 
