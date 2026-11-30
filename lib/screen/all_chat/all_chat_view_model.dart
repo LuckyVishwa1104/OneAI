@@ -187,6 +187,7 @@ class AllChatViewmodel extends BaseViewModel {
             description: 'Delete "${chat.title}"? This cannot be undone.',
             mainButtonTitle: 'Delete',
             secondaryButtonTitle: 'Cancel',
+            data: true
           );
           if (response?.confirmed == true) {
             _chats.removeWhere((c) => c.id == chat.id);

@@ -45,6 +45,7 @@ class UserProfileViewModel extends BaseViewModel {
       description: 'Are you sure you want to logout?',
       mainButtonTitle: 'Logout',
       secondaryButtonTitle: 'Cancel',
+      data: true
     );
 
     // User cancelled or dismissed the dialog

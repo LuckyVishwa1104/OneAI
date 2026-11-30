@@ -313,6 +313,7 @@ class ProjectViewModel extends BaseViewModel {
             description: 'Delete "${project.title}"? This cannot be undone.',
             mainButtonTitle: 'Delete',
             secondaryButtonTitle: 'Cancel',
+            data: true,
           );
           if (response?.confirmed == true) {
             _projects.removeWhere((p) => p.id == project.id);
