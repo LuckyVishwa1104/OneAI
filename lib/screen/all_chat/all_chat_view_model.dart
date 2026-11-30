@@ -16,18 +16,23 @@ class AllChatViewmodel extends BaseViewModel {
   final DialogService dialogService = locator<DialogService>();
   final AppSnackbar _snackbarService = locator<AppSnackbar>();
   final TextEditingController searchController = TextEditingController();
-
   final ProjectModel? project;
 
   AllChatViewmodel({this.project}) {
     searchController.addListener(notifyListeners);
+    if (project != null) {
+      _projectChats.addAll(project!.chats);
+    }
   }
 
   bool get isProjectScoped => project != null;
+  String get appBarTitle => isProjectScoped ? project!.title : "Chats";
 
-  String get appBarTitle => isProjectScoped ? (project!.title) : "Chats";
+  // Mutable local copy of the project's chats
+  final List<ChatItemModel> _projectChats = [];
 
-  final List<ChatItemModel> _chats = [
+  // IDs must be unique: actions look chats up by id
+  final List<ChatItemModel> _globalChats = [
     ChatItemModel(
       id: 'c1',
       title: 'Flutter State Management',
@@ -61,17 +66,7 @@ class AllChatViewmodel extends BaseViewModel {
       ),
     ),
     ChatItemModel(
-      id: 'c2',
-      title: 'Trip to Japan Planning',
-      lastUpdated: DateTime.now().subtract(const Duration(hours: 2)),
-      lastMessage: ChatMessageModel(
-        message: 'Here is a 7-day itinerary for Tokyo and Kyoto.',
-        type: MessageType.assistant,
-        createdAt: DateTime.now().subtract(const Duration(hours: 2)),
-      ),
-    ),
-    ChatItemModel(
-      id: 'c3',
+      id: 'c4',
       title: 'Resume Review Feedback',
       lastUpdated: DateTime.now().subtract(const Duration(hours: 6)),
       lastMessage: ChatMessageModel(
@@ -81,7 +76,7 @@ class AllChatViewmodel extends BaseViewModel {
       ),
     ),
     ChatItemModel(
-      id: 'c4',
+      id: 'c5',
       title: 'Recipe Ideas for Dinner',
       lastUpdated: DateTime.now().subtract(const Duration(days: 1, hours: 5)),
       lastMessage: ChatMessageModel(
@@ -91,7 +86,7 @@ class AllChatViewmodel extends BaseViewModel {
       ),
     ),
     ChatItemModel(
-      id: 'c5',
+      id: 'c6',
       title: 'Debugging Null Pointer Exception',
       lastUpdated: DateTime.now().subtract(const Duration(days: 2)),
       projectId: 'p3',
@@ -103,24 +98,25 @@ class AllChatViewmodel extends BaseViewModel {
       ),
     ),
     ChatItemModel(
-      id: 'c4',
+      id: 'c7',
       title: 'New Chat',
       lastUpdated: DateTime.now().subtract(const Duration(days: 3)),
     ),
   ];
 
+  // Single source of truth for BOTH reading and writing
+  List<ChatItemModel> get _source =>
+      isProjectScoped ? _projectChats : _globalChats;
+
   List<ChatItemModel> get chats {
     final query = searchController.text.trim().toLowerCase();
 
-    // Source list: project's own chats if scoped, else the global mock list.
-    final source = isProjectScoped ? project!.chats : _chats;
-
     final filtered =
-        source.where((chat) {
-          final matchesSearch =
-              query.isEmpty || chat.title.toLowerCase().contains(query);
-          return matchesSearch;
-        }).toList();
+        _source
+            .where(
+              (c) => query.isEmpty || c.title.toLowerCase().contains(query),
+            )
+            .toList();
 
     filtered.sort((a, b) {
       if (a.isPinned != b.isPinned) return a.isPinned ? -1 : 1;
@@ -136,19 +132,19 @@ class AllChatViewmodel extends BaseViewModel {
         icon: chat.isPinned ? Icons.push_pin : Icons.push_pin_outlined,
         title: chat.isPinned ? "Unpin Chat" : "Pin Chat",
         onTap: () {
-          final index = _chats.indexWhere((c) => c.id == chat.id);
-          if (index != -1) {
-            _chats[index] = chat.copyWith(isPinned: !chat.isPinned);
-            // re-filter/re-sort so pinned chats reflect immediately
-          }
+          final index = _source.indexWhere((c) => c.id == chat.id);
+          if (index == -1) return;
+
+          final wasPinned = _source[index].isPinned;
+          _source[index] = _source[index].copyWith(isPinned: !wasPinned);
+          notifyListeners();
+
           _snackbarService.show(
-            message: chat.isPinned ? "Chat unpinned" : "Chat pinned.",
+            message: wasPinned ? "Chat unpinned" : "Chat pinned",
             type: SnackbarType.normal,
           );
-          notifyListeners();
         },
       ),
-
       QuickActionModel(
         icon: Icons.edit_outlined,
         title: "Rename",
@@ -159,23 +155,23 @@ class AllChatViewmodel extends BaseViewModel {
             description: chat.title,
           );
 
-          if (response?.confirmed == true) {
-            final newName = (response!.data as String?)?.trim();
-            if (newName != null && newName.isNotEmpty) {
-              final index = _chats.indexWhere((c) => c.id == chat.id);
-              if (index != -1) {
-                _chats[index] = chat.copyWith(title: newName);
-                notifyListeners();
-              }
-            }
-          }
+          if (response?.confirmed != true) return;
+
+          final newName = (response!.data as String?)?.trim();
+          if (newName == null || newName.isEmpty) return;
+
+          final index = _source.indexWhere((c) => c.id == chat.id);
+          if (index == -1) return;
+
+          _source[index] = _source[index].copyWith(title: newName);
+          notifyListeners();
+
           _snackbarService.show(
-            message: 'Project renamed.',
+            message: 'Chat renamed.',
             type: SnackbarType.success,
           );
         },
       ),
-
       QuickActionModel(
         icon: Icons.delete_outline,
         title: "Delete Chat",
@@ -187,15 +183,16 @@ class AllChatViewmodel extends BaseViewModel {
             description: 'Delete "${chat.title}"? This cannot be undone.',
             mainButtonTitle: 'Delete',
             secondaryButtonTitle: 'Cancel',
-            data: true
+            data: true,
           );
-          if (response?.confirmed == true) {
-            _chats.removeWhere((c) => c.id == chat.id);
-            // _applyFilters();
-            notifyListeners();
-          }
+
+          if (response?.confirmed != true) return;
+
+          _source.removeWhere((c) => c.id == chat.id);
+          notifyListeners();
+
           _snackbarService.show(
-            message: 'Project deleted.',
+            message: 'Chat deleted.',
             type: SnackbarType.success,
           );
         },
@@ -265,10 +262,6 @@ class AllChatViewmodel extends BaseViewModel {
 
   void navToChatView() {
     navigationService.navigateToChatView();
-  }
-
-  void openChat(ChatItemModel chat) {
-    // navigationService.navigateToChatView(chatId: chat.id);
   }
 
   @override
