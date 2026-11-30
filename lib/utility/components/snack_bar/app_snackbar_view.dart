@@ -1,4 +1,3 @@
-// utility/components/common/app_snackbar_view.dart
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:one_ai/model/enums/snackbar_type.dart';
@@ -80,6 +79,7 @@ class AppSnackbarViewState extends State<AppSnackbarView>
 
     late final Color background;
     late final Color borderColor;
+    Color iconColor = theme.colorScheme.onSurfaceVariant;
     Color? textColor;
     IconData? icon;
 
@@ -87,18 +87,21 @@ class AppSnackbarViewState extends State<AppSnackbarView>
       case SnackbarType.success:
         background = _successColor.withValues(alpha: 0.85);
         borderColor = _successColor;
-        textColor = Colors.white;
-        icon = Icons.check_rounded;
+        textColor = AppColors.appWhite;
+        iconColor = AppColors.appWhite;
+        icon = Icons.check_circle_outline_rounded;
         break;
       case SnackbarType.error:
         background = _errorColor.withValues(alpha: 0.80);
         borderColor = _errorColor;
-        textColor = Colors.white;
-        icon = Icons.error_outline_rounded;
+        textColor = AppColors.appWhite;
+        iconColor = AppColors.appWhite;
+        icon = Icons.cancel_outlined;
         break;
       case SnackbarType.normal:
         background = theme.colorScheme.surface;
         borderColor = theme.dividerColor;
+        icon = Icons.info_outline_rounded;
         break;
     }
 
@@ -147,21 +150,19 @@ class AppSnackbarViewState extends State<AppSnackbarView>
                       ),
                       child: Row(
                         children: [
-                          if (icon != null) ...[
-                            Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.white.withValues(alpha: 0.2),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.25),
-                                ),
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.2),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.25),
                               ),
-                              child: Icon(icon, color: Colors.white, size: 20),
                             ),
-                            const SizedBox(width: 12),
-                          ],
+                            child: Icon(icon, color: iconColor, size: 20),
+                          ),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
