@@ -11,6 +11,7 @@ class CustomDialogBox extends StatefulWidget {
   final ValueChanged<String>? onConfirmWithText;
   final VoidCallback? onConfirm;
   final VoidCallback? onCancel;
+  final Color? confirmTextColor;
 
   const CustomDialogBox({
     super.key,
@@ -23,6 +24,7 @@ class CustomDialogBox extends StatefulWidget {
     this.onConfirmWithText,
     this.onConfirm,
     this.onCancel,
+    this.confirmTextColor, 
   });
 
   @override
@@ -141,8 +143,8 @@ class _CustomDialogBoxState extends State<CustomDialogBox> {
                                   style: AppTextStyles.subHeading(
                                     context,
                                   ).copyWith(
-                                    color:
-                                        Theme.of(context).colorScheme.onSurface,
+                                    color: widget.confirmTextColor ??
+                                        Theme.of(context).colorScheme.onSurface,  // here color should be Appcolor.Error by default and when a resepctive color is passed then that color should override here
                                   ),
                                 ),
                               ),

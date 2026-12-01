@@ -5,7 +5,7 @@ import 'package:one_ai/model/enums/snackbar_type.dart';
 import 'package:one_ai/services/api/network/api_error_handler.dart';
 import 'package:one_ai/services/api/user_api_service.dart';
 import 'package:one_ai/services/auth/auth_service.dart';
-import 'package:one_ai/utility/components/common/app_snackbar.dart';
+import 'package:one_ai/utility/components/snack_bar/app_snackbar.dart';
 import 'package:stacked/stacked.dart';
 import 'package:stacked_services/stacked_services.dart';
 

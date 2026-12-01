@@ -5,13 +5,13 @@ import 'package:one_ai/app/app.router.dart';
 import 'package:one_ai/model/enums/snackbar_type.dart';
 import 'package:one_ai/services/api/network/api_error_handler.dart';
 import 'package:one_ai/services/auth/auth_service.dart';
-import 'package:one_ai/utility/components/common/app_snackbar.dart';
 import 'package:stacked/stacked.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:stacked_services/stacked_services.dart';
 import 'package:dio/dio.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+import '../../utility/components/component.dart';
 
 enum AuthProvider { google, apple }
 

@@ -35,13 +35,6 @@ class AllChatView extends StatelessWidget {
                         ),
                         textInputAction: TextInputAction.search,
                       )
-                      // AppTextField(
-                      //   controller: model.searchController,
-                      //   leadingIcon: Icons.search,
-                      //   hintText: 'Search chats',
-                      //   height: 56,
-                      //   borderRadius: BorderRadius.circular(30),
-                      // )
                       : SizedBox(),
                   AppSpacing.h12,
 

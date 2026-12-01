@@ -14,7 +14,10 @@ class ConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+     final bool isDestructive = request.data is bool ? request.data as bool : false;
+
     return CustomDialogBox(
+      confirmTextColor:  isDestructive ? Theme.of(context).colorScheme.error : null,
       title: request.title ?? 'Confirm',
       content: request.description,
       cancelText: request.secondaryButtonTitle ?? 'Cancel',
